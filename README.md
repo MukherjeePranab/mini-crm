@@ -1,60 +1,64 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mini CRM (Laravel + MySQL)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Admin manages leads. Sales users track follow-ups. Includes sales reports and a dashboard.
 
-## About Laravel
+**Stack:** PHP 8.2+, Laravel 11/12, MySQL, Laravel Breeze (auth), Bootstrap 5 (CDN)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
+- Roles: **Admin** (full access) and **Sales** (only their assigned leads), enforced by `RoleMiddleware` and an Eloquent `visibleTo` scope
+- Lead CRUD (admin): add, edit, delete, assign sales user
+- Status workflow: `new → contacted → qualified → converted / lost` (invalid jumps are rejected)
+- Follow-ups: add, view history per lead, mark completed, list today's and overdue
+- Search and filters: name, status, assigned user, source, created date range
+- Sales report: totals, expected vs converted revenue, per-sales-user table (`groupBy`, `sum`, `count`)
+- Dashboard: Total Leads, New Leads, Follow-ups Today, Converted Leads
+- Resource controller, Eloquent relationships (`Lead hasMany FollowUps`), pagination (10/page), CSRF, validation
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Setup
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+This repo contains only the app-specific files. Lay them over a fresh Laravel + Breeze install.
 
-## Learning Laravel
+```bash
+# 1. New Laravel app + Breeze (Blade)
+composer create-project laravel/laravel mini-crm
+cd mini-crm
+composer require laravel/breeze --dev
+php artisan breeze:install blade      # answer the prompts (PHPUnit is fine)
+npm install && npm run build
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+# 2. Copy this project's files over the app (overwrite when asked)
+#    app/, bootstrap/app.php, database/, resources/views/, routes/web.php
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+# 3. Configure MySQL in .env
+#    DB_CONNECTION=mysql
+#    DB_HOST=127.0.0.1
+#    DB_PORT=3306
+#    DB_DATABASE=mini_crm
+#    DB_USERNAME=root
+#    DB_PASSWORD=
 
-## Laravel Sponsors
+# 4. Create the database, then migrate and seed
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS mini_crm"
+php artisan migrate --seed
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# 5. Run
+php artisan serve
+```
 
-### Premium Partners
+`setup.sh` automates steps 1, 2 and 4 (set your DB credentials in `.env` first).
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+**SQL alternative:** import `sql/mini_crm.sql` instead of running migrations (it creates the `mini_crm` database with sample data).
 
-## Contributing
+## Demo logins (password: `password`)
+| Role  | Email             |
+|-------|-------------------|
+| Admin | admin@example.com |
+| Sales | riya@example.com  |
+| Sales | arjun@example.com |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+New registrations through the Breeze form get the `sales` role by default.
 
-## Code of Conduct
+## Notes
+- Sales users can change the status of leads assigned to them (via the lead page); only admins can create, edit, delete and reassign leads. Remove the `leads.status` route access in `routes/web.php` if you want status changes to be admin-only.
+- Folder layout follows the brief: Controllers, Models, Migrations, `RoleMiddleware`, Blade Views, `routes/web.php`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-"# mini_crm" 
